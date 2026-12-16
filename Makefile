@@ -7,7 +7,7 @@ test:
 
 lint:
 	luacheck $(LUA_SOURCES)
-	shellcheck -x bin/install.sh
+	shellcheck -x bin/install.sh bin/utils/vscode-keybindings.sh
 
 format:
 	stylua $(LUA_SOURCES)

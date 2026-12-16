@@ -50,6 +50,8 @@ rakuen/
 │   └── ui/                   # cheatsheet
 ├── spec/                     # busted unit tests (hs mocked)
 ├── bin/install.sh            # stage A (Phase 2): Spaces shortcuts; stage B (Phase 13): full installer
+├── bin/utils/                # box-ui.sh, vscode-keybindings.sh (optional editor keybindings)
+├── settings/vscode/          # keybindings.json installed by the optional step
 ├── scripts/                  # generate_docs, lint, test helpers
 ├── docs/keybindings.md       # generated
 ├── .github/workflows/ci.yml
@@ -293,10 +295,13 @@ Status: complete. `rakuen/core/docs.lua` renders the registry (pure); `scripts/g
 - [x] 13.5 Guide for permissions: Accessibility, Screen Recording, Automation (Rakuen needs no Input Monitoring); launch-at-login; reload Hammerspoon (`docs/permissions.md`)
 - [x] 13.6 Run the stage A Spaces step first in the full flow, make `--uninstall` also call `--restore`, and keep the logout explanation in the final output
 - [x] 13.7 Test installer on a clean macOS user account / VM; shellcheck in CI
+- [ ] 13.8 Optional VS Code keybindings: `bin/utils/vscode-keybindings.sh` shows a checkbox list (all unchecked, Up/Down, Space, Enter) of the installed VS Code based editors and copies `settings/vscode/keybindings.json` into the chosen ones, backing up an existing file; `install.sh` runs it as an optional step; it also runs on its own for testing
 
 **Done when:** a fresh Mac goes from nothing to working Rakuen with one command, with the Spaces shortcuts already moved.
 
 Status: 13.1-13.6 implemented and verified with sandboxed runs (install, re-run, `--uninstall`, tarball bootstrap via stdin, shellcheck). 13.7 is open: shellcheck runs in CI, but a run on a clean macOS account or VM (including a real Homebrew and Hammerspoon install) is still to be done.
+
+Status (13.8): script written and shellcheck clean. Tested standalone against temporary editor folders (menu keys, `--editors`, `--dry-run`, backup to `keybindings.json.rakuen.bak`, repeat run reports up to date). Not yet run inside a full `install.sh` run, so the task stays unticked. Detects VS Code, Insiders, VSCodium, Cursor, Windsurf, Trae, Kiro, Antigravity and Positron by their `~/Library/Application Support/<name>/User` folder. Skips without a terminal (`curl | bash`) or when nothing is checked. Test hooks: `RAKUEN_VSCODE_SUPPORT_DIR`, `RAKUEN_MENU_INPUT`, `RAKUEN_SKIP_VSCODE=1`. `settings/` must be committed for the tarball bootstrap to include the file.
 
 ## Phase 14 – Hardening And Release
 

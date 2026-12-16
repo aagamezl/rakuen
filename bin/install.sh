@@ -7,14 +7,15 @@
 #        Application windows      Ctrl+Down       -> Ctrl+Cmd+Down
 #   2. Installs Homebrew (when missing) and Hammerspoon.
 #   3. Copies Rakuen into ~/.hammerspoon, backing up an existing init.lua.
-#   4. Reloads Hammerspoon, enables launch at login, asks for permissions.
+#   4. Optionally installs the VS Code keybindings (checkbox list of editors).
+#   5. Reloads Hammerspoon, enables launch at login, asks for permissions.
 #
 # Run it from a clone, or with: curl -fsSL <raw url>/bin/install.sh | bash
 # (outside a clone it downloads the repository tarball and runs from there).
 #
 # Test hooks (environment): RAKUEN_HOTKEYS_DOMAIN (defaults domain or plist
 # path), RAKUEN_BACKUP_DIR, RAKUEN_HS_DIR, RAKUEN_TARBALL_URL,
-# RAKUEN_SKIP_ACTIVATE=1, RAKUEN_SKIP_PERMISSIONS=1, RAKUEN_SKIP_HAMMERSPOON=1.
+# RAKUEN_SKIP_ACTIVATE=1, RAKUEN_SKIP_PERMISSIONS=1, RAKUEN_SKIP_HAMMERSPOON=1, RAKUEN_SKIP_VSCODE=1.
 
 set -euo pipefail
 
@@ -52,6 +53,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source-path=SCRIPTDIR
 # shellcheck source=utils/box-ui.sh
 source "${SCRIPT_DIR}/utils/box-ui.sh"
+# shellcheck source-path=SCRIPTDIR
+# shellcheck source=utils/vscode-keybindings.sh
+source "${SCRIPT_DIR}/utils/vscode-keybindings.sh"
 
 readonly HOTKEYS_DOMAIN="${RAKUEN_HOTKEYS_DOMAIN:-com.apple.symbolichotkeys}"
 readonly BACKUP_DIR="${RAKUEN_BACKUP_DIR:-${HOME}/.config/rakuen/backup}"
@@ -951,12 +955,24 @@ launch_hammerspoon() {
   sleep 2
 }
 
+# Optional: asks which VS Code based editors get Rakuen's keybindings. A failure
+# here never stops the install.
+install_vscode_keybindings() {
+  if [[ "${RAKUEN_SKIP_VSCODE:-0}" == "1" ]]; then
+    return 0
+  fi
+
+  next_step "VS Code Keybindings (optional)"
+  vscode_keybindings_run "$DRY_RUN" || true
+}
+
 run_apply() {
   STEP=1
 
   apply_shortcuts
   install_hammerspoon
   install_runtime
+  install_vscode_keybindings
   launch_hammerspoon
   next_step "Permissions"
   request_permissions || true
